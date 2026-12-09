@@ -1,14 +1,24 @@
 {
   "publications": [
     {
+      "title": "CEDE: Avoiding the Coherence Tax on GPU Reads of Unified Memory",
+      "authors": ["Jaehwan Lee", "Minjoo Kim", "Sanghyeon Lee", "Youngjin Kwon"],
+      "venue": "25th USENIX Conference on File and Storage Technologies (FAST)",
+      "published": false,
+      "year": 2027,
+      "month": 2,
+      "award": null,
+      "links": {"paper_label": true}
+    },
+    {
       "title": "A Hybrid Processing-in-Memory Architecture for Long Sequence LLM Inference with KV Cache Filtering",
       "authors": ["Soojin Hwang", "Sanghyeon Lee", "Juhyun Lee", "Jaehyuk Huh"],
       "venue": "International Conference on Parallel Architectures and Compilation Techniques (PACT)",
       "published": true,
       "year": 2026,
-      "month": 1,
+      "month": 10,
       "award": null,
-      "links": {"paper_label": true}
+      "links": {"paper_pdf": "assets/paper/hwang_pact2026_pascal.pdf"}
     },
     {
       "title": "An Operand Divergence-Aware All-Bank PIM Architecture for Sparse Attention",
