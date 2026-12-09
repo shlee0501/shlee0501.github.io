@@ -20,16 +20,6 @@ function link(label, href) {
   return `<a href="${esc(href)}">${esc(label)}</a>`;
 }
 
-function unavailableLink(label) {
-  return `<span class="pub-link-unavailable" aria-disabled="true">${esc(label)}</span>`;
-}
-
-function renderLinks(items) {
-  const filtered = items.filter(Boolean);
-  if (filtered.length === 0) return "";
-  return `[${filtered.join(" | ")}]`;
-}
-
 /**
  * Sort newest first:
  *  - year (desc)
@@ -63,43 +53,40 @@ async function loadPubs() {
     pubs = pubs.slice().sort(sortByDateDesc);
 
     if (pubs.length === 0) {
-      container.innerHTML = `<div class="muted body">No publications yet.</div>`;
+      container.innerHTML = `<div class="muted">No publications yet.</div>`;
       return;
     }
 
     container.innerHTML = pubs.map(p => {
       const L = p.links || {};
-
-      const paper = L.paper_pdf || L.paper || null;
-      const links = renderLinks([
-        paper ? link("Paper", paper) : (L.paper_label ? unavailableLink("Paper") : ""),
+      const links = [
+        link("Paper", L.paper_pdf || L.paper || null),
         link("Slides", L.slides_pdf || null),
         link("Lightning", L.lightning_pdf || null),
         link("arXiv", L.arxiv || null),
         link("Code", L.code || null),
         link("DOI", L.doi || null),
-      ]);
+      ].filter(Boolean).join(" &middot; ");
 
-      const award = p.award
-        ? `<div class="pub-award">${esc(p.award)}</div>`
-        : "";
-      const toAppear = p.published === false ? " (To Appear)" : "";
-      console.log(p.title, toAppear)
+      // "Full Venue Name (ABBR)" -> ABBR first, full name after.
+      const m = String(p.venue ?? "").match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      const full = m ? m[1] : p.venue;
+      const abbr = m ? `${m[2]} ${p.year}` : p.year;
+      const badge = p.published === false ? `<span class="pub-badge">To appear</span>` : "";
+      const award = p.award ? `<div class="pub-award">${esc(p.award)}</div>` : "";
 
       return `
         <div class="pub">
           <div class="pub-title">${esc(p.title)}</div>
           <div class="pub-authors">${renderAuthors(p.authors)}</div>
-          <div class="pub-meta">
-            <span class="pub-venue">${esc(p.venue)}</span><span class="pub-year">, ${esc(p.year)}</span><span class="pub-links">${links}</span><span class="pub-year">${esc(toAppear)}</span>
-          </div>
+          <div class="pub-meta"><span class="pub-abbr">${esc(abbr)}</span><span class="pub-venue">${esc(full)}</span>${badge}${links ? `<span class="pub-links">${links}</span>` : ""}</div>
           ${award}
         </div>
       `;
     }).join("");
   } catch (e) {
     console.error("loadPubs failed:", e);
-    container.innerHTML = `<div class="muted body">Failed to load publications.json</div>`;
+    container.innerHTML = `<div class="muted">Failed to load publications.json</div>`;
   }
 }
 
